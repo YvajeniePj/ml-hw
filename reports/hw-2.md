@@ -49,7 +49,9 @@
 +---------+
 ```
 
-![DVC DAG, remote и status](screenshots/hw2_01_dvc_dag_remote.png)
+![DVC DAG](screenshots/hw2_01_dvc_dag.png)
+
+![DVC remote без секретов и status](screenshots/hw2_02_dvc_remote_status.png)
 
 ---
 
@@ -58,7 +60,7 @@
 ### Проверка восстановления отсутствующих данных
 После полного удаления локальных данных и кэша (`Remove-Item -Recurse -Force data\raw, data\prepared, .dvc\cache`) команда `uv run dvc pull` загрузила недостающие файлы из `local_remote` (`8 files fetched and 6 files added`) и полностью восстановила `data/raw` и `data/prepared`.
 
-![Восстановление данных через dvc pull](screenshots/hw2_02_dvc_pull_restore.png)
+![Восстановление данных через dvc pull](screenshots/hw2_03_dvc_pull_restore.png)
 
 ### Переключение между `data-v1` и `data-v2`
 
@@ -67,7 +69,7 @@
 | **`data-v1`** | `winequality-red.csv` | 1 599 | 240 | 1 359 | 1 087 / 272 | 1 359 / 0 |
 | **`data-v2`** | `winequality-red.csv`, `winequality-white.csv` | 6 497 | 1 177 | 5 320 | 4 256 / 1 064 | 1 359 / 3 961 |
 
-![Переключение между версиями data-v1 и data-v2](screenshots/hw2_03_dvc_versions.png)
+![Переключение между версиями data-v1 и data-v2](screenshots/hw2_04_dvc_versions.png)
 
 ---
 
