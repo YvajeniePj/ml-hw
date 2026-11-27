@@ -1,5 +1,5 @@
 data:
-  include_white: false
+  include_white: true
 
 prepare:
   test_size: 0.2

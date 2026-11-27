@@ -9,21 +9,21 @@ stages:
       size: 3793
     params:
       params.yaml:
-        data.include_white: false
+        data.include_white: true
     outs:
     - path: data/raw
       hash: md5
-      md5: f1c1b2e69091b72538a1cf7cde3fbb70.dir
-      size: 84199
-      nfiles: 1
+      md5: f915efbc9aa1fc14335fbdbf859a890a.dir
+      size: 348625
+      nfiles: 2
   prepare:
     cmd: uv run python -m src.prepare
     deps:
     - path: data/raw
       hash: md5
-      md5: f1c1b2e69091b72538a1cf7cde3fbb70.dir
-      size: 84199
-      nfiles: 1
+      md5: f915efbc9aa1fc14335fbdbf859a890a.dir
+      size: 348625
+      nfiles: 2
     - path: src/prepare.py
       hash: md5
       md5: 9c1a44530c60218d86e612467b4d908d
@@ -36,6 +36,6 @@ stages:
     outs:
     - path: data/prepared
       hash: md5
-      md5: 8b071edd3dd9a5eb23a3053147717eb5.dir
-      size: 164912
+      md5: f1a05f57391ac89d622699c77274d20b.dir
+      size: 653067
       nfiles: 4
