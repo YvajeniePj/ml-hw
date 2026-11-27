@@ -1,0 +1,7 @@
+data:
+  include_white: false
+
+prepare:
+  test_size: 0.2
+  random_state: 42
+  drop_duplicates: true

@@ -1,0 +1,21 @@
+stages:
+  get_data:
+    cmd: uv run python -m src.get_data
+    deps:
+      - src/get_data.py
+    params:
+      - data.include_white
+    outs:
+      - data/raw
+
+  prepare:
+    cmd: uv run python -m src.prepare
+    deps:
+      - data/raw
+      - src/prepare.py
+    params:
+      - prepare.test_size
+      - prepare.random_state
+      - prepare.drop_duplicates
+    outs:
+      - data/prepared

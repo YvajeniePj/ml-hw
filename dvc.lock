@@ -1,0 +1,41 @@
+schema: '2.0'
+stages:
+  get_data:
+    cmd: uv run python -m src.get_data
+    deps:
+    - path: src/get_data.py
+      hash: md5
+      md5: 1b182b4ad0e159c24eb1e2fbd006325d
+      size: 3793
+    params:
+      params.yaml:
+        data.include_white: false
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: f1c1b2e69091b72538a1cf7cde3fbb70.dir
+      size: 84199
+      nfiles: 1
+  prepare:
+    cmd: uv run python -m src.prepare
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: f1c1b2e69091b72538a1cf7cde3fbb70.dir
+      size: 84199
+      nfiles: 1
+    - path: src/prepare.py
+      hash: md5
+      md5: 9c1a44530c60218d86e612467b4d908d
+      size: 4522
+    params:
+      params.yaml:
+        prepare.drop_duplicates: true
+        prepare.random_state: 42
+        prepare.test_size: 0.2
+    outs:
+    - path: data/prepared
+      hash: md5
+      md5: 8b071edd3dd9a5eb23a3053147717eb5.dir
+      size: 164912
+      nfiles: 4

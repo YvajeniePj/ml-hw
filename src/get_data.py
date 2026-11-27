@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
 UCI_RED_WINE_URL = (
     "https://archive.ics.uci.edu/ml/machine-learning-databases"
@@ -32,6 +33,15 @@ EXPECTED_COLUMNS = [
     "alcohol",
     "quality",
 ]
+
+
+def load_data_params(params_path: Path = Path("params.yaml")) -> bool:
+    """Load include_white flag from params.yaml if present."""
+    if not params_path.exists():
+        return False
+    with open(params_path, encoding="utf-8") as f:
+        params = yaml.safe_load(f) or {}
+    return bool(params.get("data", {}).get("include_white", False))
 
 
 def download_file(url: str, dest_path: Path, token: str | None = None) -> None:
@@ -86,20 +96,26 @@ def main() -> None:
     parser.add_argument(
         "--include-white",
         action="store_true",
-        help="Also download white wine dataset",
+        default=None,
+        help="Also download white wine dataset (overrides params.yaml)",
     )
     args = parser.parse_args()
 
+    include_white = (
+        args.include_white if args.include_white is not None else load_data_params()
+    )
     token = os.environ.get("DATASET_DOWNLOAD_TOKEN")
 
     red_dest = args.output_dir / "winequality-red.csv"
     download_file(UCI_RED_WINE_URL, red_dest, token=token)
     validate_dataset(red_dest)
 
-    if args.include_white:
-        white_dest = args.output_dir / "winequality-white.csv"
+    white_dest = args.output_dir / "winequality-white.csv"
+    if include_white:
         download_file(UCI_WHITE_WINE_URL, white_dest, token=token)
         validate_dataset(white_dest)
+    elif white_dest.exists():
+        white_dest.unlink()
 
     print("\nData download and validation finished successfully!")
 

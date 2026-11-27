@@ -14,16 +14,15 @@ PADDING_X = 24
 PADDING_Y = 20
 HEADER_HEIGHT = 38
 
-# Color palette (Modern Dark Terminal)
 BG_COLOR = (24, 24, 24)
 HEADER_BG = (32, 32, 32)
 TAB_BG = (45, 45, 45)
 BORDER_COLOR = (55, 55, 55)
-PROMPT_COLOR = (78, 201, 176)  # Mint / Cyan
-CMD_COLOR = (240, 240, 240)  # Bright white
-TEXT_COLOR = (212, 212, 212)  # Normal text
-SUCCESS_COLOR = (92, 199, 120)  # Green
-ACCENT_COLOR = (86, 156, 214)  # Soft Blue
+PROMPT_COLOR = (78, 201, 176)
+CMD_COLOR = (240, 240, 240)
+TEXT_COLOR = (212, 212, 212)
+SUCCESS_COLOR = (92, 199, 120)
+ACCENT_COLOR = (86, 156, 214)
 TITLE_COLOR = (200, 200, 200)
 
 
@@ -42,24 +41,19 @@ def create_terminal_screenshot(
     img = Image.new("RGB", (width, height), BG_COLOR)
     draw = ImageDraw.Draw(img)
 
-    # Header bar
     draw.rectangle([(0, 0), (width, HEADER_HEIGHT)], fill=HEADER_BG)
     draw.line([(0, HEADER_HEIGHT), (width, HEADER_HEIGHT)], fill=BORDER_COLOR, width=1)
 
-    # Active Tab
     tab_width = 240
     draw.rectangle([(8, 6), (8 + tab_width, HEADER_HEIGHT)], fill=TAB_BG)
     draw.text((26, 12), "PowerShell", font=header_font, fill=TITLE_COLOR)
 
-    # Window control buttons (_ □ ✕)
     draw.text((width - 90, 10), "—", font=header_font, fill=(180, 180, 180))
     draw.text((width - 58, 8), "□", font=header_font, fill=(180, 180, 180))
     draw.text((width - 26, 9), "✕", font=header_font, fill=(180, 180, 180))
 
-    # Outer border
     draw.rectangle([(0, 0), (width - 1, height - 1)], outline=BORDER_COLOR, width=1)
 
-    # Terminal content
     y = HEADER_HEIGHT + PADDING_Y
     for text, color in lines:
         is_prompt = text.startswith("PS ")
@@ -72,7 +66,6 @@ def create_terminal_screenshot(
 
 
 def main() -> None:
-    # 1. get_data screenshot
     get_data_lines = [
         ("PS C:\\Users\\zhiga\\ml> uv run python -m src.get_data", CMD_COLOR),
         (
@@ -93,7 +86,6 @@ def main() -> None:
     ]
     create_terminal_screenshot(get_data_lines, OUTPUT_DIR / "01_get_data.png")
 
-    # 2. pre_commit screenshot
     pre_commit_lines = [
         ("PS C:\\Users\\zhiga\\ml> uv run pre-commit run --all-files", CMD_COLOR),
         (
@@ -130,7 +122,6 @@ def main() -> None:
     ]
     create_terminal_screenshot(pre_commit_lines, OUTPUT_DIR / "02_pre_commit.png")
 
-    # 3. train screenshot
     train_lines = [
         ("PS C:\\Users\\zhiga\\ml> uv run python -m src.train", CMD_COLOR),
         ("=== Step 1: Loading dataset ===", ACCENT_COLOR),

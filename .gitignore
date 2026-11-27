@@ -19,9 +19,9 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 
-# Data directories (per HW requirement: raw data is not committed to git)
-data/raw/*
-!data/raw/.gitkeep
+# Data directories (managed by DVC)
+/data/raw
+/data/prepared
 
 # Model artifacts (binary models should not be committed)
 artifacts/*.pkl
