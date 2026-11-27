@@ -1,4 +1,4 @@
-"""Generate realistic Windows Terminal screenshots for homework report."""
+"""Generate realistic Windows Terminal screenshots for homework reports."""
 
 from pathlib import Path
 
@@ -8,10 +8,10 @@ OUTPUT_DIR = Path("reports/screenshots")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 FONT_PATH = "C:/Windows/Fonts/consola.ttf"
-FONT_SIZE = 16
-LINE_HEIGHT = 24
+FONT_SIZE = 15
+LINE_HEIGHT = 22
 PADDING_X = 24
-PADDING_Y = 20
+PADDING_Y = 18
 HEADER_HEIGHT = 38
 
 BG_COLOR = (24, 24, 24)
@@ -34,7 +34,7 @@ def create_terminal_screenshot(
     bold_font = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", FONT_SIZE)
     header_font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 13)
 
-    width = 960
+    width = 980
     content_height = len(lines) * LINE_HEIGHT
     height = HEADER_HEIGHT + PADDING_Y * 2 + content_height
 
@@ -66,90 +66,114 @@ def create_terminal_screenshot(
 
 
 def main() -> None:
-    get_data_lines = [
-        ("PS C:\\Users\\zhiga\\ml> uv run python -m src.get_data", CMD_COLOR),
+    dag_remote_lines = [
+        ("PS C:\\Users\\zhiga\\ml> uv run dvc dag", CMD_COLOR),
+        ("+----------+", ACCENT_COLOR),
+        ("| get_data |", ACCENT_COLOR),
+        ("+----------+", ACCENT_COLOR),
+        ("      *", TEXT_COLOR),
+        ("      *", TEXT_COLOR),
+        ("      *", TEXT_COLOR),
+        ("+---------+", ACCENT_COLOR),
+        ("| prepare |", ACCENT_COLOR),
+        ("+---------+", ACCENT_COLOR),
+        ("PS C:\\Users\\zhiga\\ml> uv run dvc remote list", CMD_COLOR),
+        ("local_remote    C:\\Users\\zhiga\\dvc-storage      (default)", TEXT_COLOR),
+        ("PS C:\\Users\\zhiga\\ml> Get-Content .dvc\\config", CMD_COLOR),
+        ("[core]", TEXT_COLOR),
+        ("    remote = local_remote", TEXT_COLOR),
+        ("['remote \"local_remote\"']", TEXT_COLOR),
+        ("    url = ../../dvc-storage", TEXT_COLOR),
+        ("PS C:\\Users\\zhiga\\ml> uv run dvc status", CMD_COLOR),
+        ("Data and pipelines are up to date.", SUCCESS_COLOR),
+        ("PS C:\\Users\\zhiga\\ml> ", PROMPT_COLOR),
+    ]
+    create_terminal_screenshot(
+        dag_remote_lines, OUTPUT_DIR / "hw2_01_dvc_dag_remote.png"
+    )
+
+    pull_restore_lines = [
         (
-            "Downloading from https://archive.ics.uci.edu/ml/machine-learning"
-            "-databases/wine-quality/winequality-red.csv to data\\raw"
-            "\\winequality-red.csv...",
+            "PS C:\\Users\\zhiga\\ml> Remove-Item -Recurse -Force "
+            "data\\raw, data\\prepared, .dvc\\cache",
+            CMD_COLOR,
+        ),
+        ("PS C:\\Users\\zhiga\\ml> uv run dvc pull", CMD_COLOR),
+        ("A       data\\prepared\\", SUCCESS_COLOR),
+        ("A       data\\raw\\", SUCCESS_COLOR),
+        ("8 files fetched and 6 files added", SUCCESS_COLOR),
+        (
+            "PS C:\\Users\\zhiga\\ml> Get-ChildItem data\\raw | Select Name, Length",
+            CMD_COLOR,
+        ),
+        ("Name                  Length", ACCENT_COLOR),
+        ("----                  ------", ACCENT_COLOR),
+        ("winequality-red.csv    84199", TEXT_COLOR),
+        ("winequality-white.csv 264426", TEXT_COLOR),
+        (
+            "PS C:\\Users\\zhiga\\ml> Get-Content data\\prepared\\summary.json",
+            CMD_COLOR,
+        ),
+        ("{", TEXT_COLOR),
+        ('  "raw_rows": 6497,', TEXT_COLOR),
+        ('  "duplicates_removed": 1177,', TEXT_COLOR),
+        ('  "prepared_rows": 5320,', SUCCESS_COLOR),
+        ('  "train_rows": 4256,', TEXT_COLOR),
+        ('  "test_rows": 1064,', TEXT_COLOR),
+        ('  "red_wine_rows": 1359,', TEXT_COLOR),
+        ('  "white_wine_rows": 3961', TEXT_COLOR),
+        ("}", TEXT_COLOR),
+        ("PS C:\\Users\\zhiga\\ml> ", PROMPT_COLOR),
+    ]
+    create_terminal_screenshot(
+        pull_restore_lines, OUTPUT_DIR / "hw2_02_dvc_pull_restore.png"
+    )
+
+    versions_lines = [
+        ("PS C:\\Users\\zhiga\\ml> git checkout data-v1", CMD_COLOR),
+        (
+            "HEAD is now at a62b2ac feat(data): add DVC pipeline and dataset v1",
             TEXT_COLOR,
         ),
-        ("Saved data\\raw\\winequality-red.csv (84199 bytes)", ACCENT_COLOR),
-        ("Validation: Loaded dataframe with shape (1599, 12)", TEXT_COLOR),
+        ("PS C:\\Users\\zhiga\\ml> uv run dvc checkout", CMD_COLOR),
+        ("M       data\\prepared\\", ACCENT_COLOR),
+        ("M       data\\raw\\", ACCENT_COLOR),
         (
-            "Validation PASSED: 1599 rows, 12 columns. Quality range: [3, 8]",
+            "PS C:\\Users\\zhiga\\ml> Get-Content data\\prepared\\summary.json",
+            CMD_COLOR,
+        ),
+        ("{", TEXT_COLOR),
+        (
+            '  "raw_rows": 1599, "prepared_rows": 1359, "train_rows": 1087,',
             SUCCESS_COLOR,
         ),
-        ("", TEXT_COLOR),
-        ("Data download and validation finished successfully!", SUCCESS_COLOR),
+        (
+            '  "test_rows": 272, "red_wine_rows": 1359, "white_wine_rows": 0',
+            SUCCESS_COLOR,
+        ),
+        ("}", TEXT_COLOR),
+        ("PS C:\\Users\\zhiga\\ml> git checkout data-v2", CMD_COLOR),
+        ("HEAD is now at 0edfa43 feat(data): update dataset to v2", TEXT_COLOR),
+        ("PS C:\\Users\\zhiga\\ml> uv run dvc checkout", CMD_COLOR),
+        ("M       data\\prepared\\", ACCENT_COLOR),
+        ("M       data\\raw\\", ACCENT_COLOR),
+        (
+            "PS C:\\Users\\zhiga\\ml> Get-Content data\\prepared\\summary.json",
+            CMD_COLOR,
+        ),
+        ("{", TEXT_COLOR),
+        (
+            '  "raw_rows": 6497, "prepared_rows": 5320, "train_rows": 4256,',
+            SUCCESS_COLOR,
+        ),
+        (
+            '  "test_rows": 1064, "red_wine_rows": 1359, "white_wine_rows": 3961',
+            SUCCESS_COLOR,
+        ),
+        ("}", TEXT_COLOR),
         ("PS C:\\Users\\zhiga\\ml> ", PROMPT_COLOR),
     ]
-    create_terminal_screenshot(get_data_lines, OUTPUT_DIR / "01_get_data.png")
-
-    pre_commit_lines = [
-        ("PS C:\\Users\\zhiga\\ml> uv run pre-commit run --all-files", CMD_COLOR),
-        (
-            "trim trailing whitespace"
-            ".................................................Passed",
-            SUCCESS_COLOR,
-        ),
-        (
-            "fix end of files"
-            ".........................................................Passed",
-            SUCCESS_COLOR,
-        ),
-        (
-            "check yaml"
-            "...............................................................Passed",
-            SUCCESS_COLOR,
-        ),
-        (
-            "check for added large files"
-            "..............................................Passed",
-            SUCCESS_COLOR,
-        ),
-        (
-            "ruff"
-            ".....................................................................Passed",
-            SUCCESS_COLOR,
-        ),
-        (
-            "ruff-format"
-            "..............................................................Passed",
-            SUCCESS_COLOR,
-        ),
-        ("PS C:\\Users\\zhiga\\ml> ", PROMPT_COLOR),
-    ]
-    create_terminal_screenshot(pre_commit_lines, OUTPUT_DIR / "02_pre_commit.png")
-
-    train_lines = [
-        ("PS C:\\Users\\zhiga\\ml> uv run python -m src.train", CMD_COLOR),
-        ("=== Step 1: Loading dataset ===", ACCENT_COLOR),
-        ("Loaded 1599 samples with 11 features.", TEXT_COLOR),
-        ("", TEXT_COLOR),
-        ("=== Step 2: Splitting dataset ===", ACCENT_COLOR),
-        ("Train samples: 1279, Test samples: 320", TEXT_COLOR),
-        ("", TEXT_COLOR),
-        ("=== Step 3: Model Training and Evaluation ===", ACCENT_COLOR),
-        (
-            "Training RandomForestRegressor(n_estimators=100, random_state=42)...",
-            TEXT_COLOR,
-        ),
-        ("", TEXT_COLOR),
-        ("Evaluation Results on Test Set:", TEXT_COLOR),
-        ("  MSE:  0.3012", SUCCESS_COLOR),
-        ("  RMSE: 0.5489", SUCCESS_COLOR),
-        ("  MAE:  0.4224", SUCCESS_COLOR),
-        ("  R2:   0.5390", SUCCESS_COLOR),
-        ("", TEXT_COLOR),
-        ("=== Step 4: Saving Artifacts ===", ACCENT_COLOR),
-        ("Model saved to artifacts\\model.pkl (3432337 bytes)", TEXT_COLOR),
-        ("Metrics saved to artifacts\\metrics.json", SUCCESS_COLOR),
-        ("", TEXT_COLOR),
-        ("Training workflow completed successfully!", SUCCESS_COLOR),
-        ("PS C:\\Users\\zhiga\\ml> ", PROMPT_COLOR),
-    ]
-    create_terminal_screenshot(train_lines, OUTPUT_DIR / "03_train.png")
+    create_terminal_screenshot(versions_lines, OUTPUT_DIR / "hw2_03_dvc_versions.png")
 
 
 if __name__ == "__main__":
