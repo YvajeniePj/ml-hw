@@ -5,6 +5,7 @@ stages:
 
 variables:
   UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
+  GIT_PYTHON_REFRESH: "quiet"
 
 cache:
   key:

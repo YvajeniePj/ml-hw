@@ -60,14 +60,19 @@ def register_model_version(
     except MlflowException:
         print(f"Registered model '{MODEL_NAME}' already exists.")
 
-    existing_versions = client.search_model_versions(f"name='{MODEL_NAME}'")
     target_version = None
-    for mv in existing_versions:
-        if mv.version == MODEL_VERSION or (
-            isinstance(mv.tags, dict) and mv.tags.get("gitlab.version") == MODEL_VERSION
-        ):
-            target_version = mv
-            break
+    created_new = False
+    try:
+        target_version = client.get_model_version_by_alias(
+            name=MODEL_NAME,
+            alias=MODEL_VERSION,
+        )
+        print(
+            f"Model '{MODEL_NAME}' version {MODEL_VERSION} already exists "
+            f"(internal version={target_version.version})."
+        )
+    except MlflowException:
+        target_version = None
 
     if target_version is None:
         target_version = client.create_model_version(
@@ -77,15 +82,11 @@ def register_model_version(
             description=f"{DATASET_DESCRIPTION} Metrics: {metrics}",
             tags={"gitlab.version": MODEL_VERSION},
         )
+        created_new = True
         print(f"Registered '{MODEL_NAME}' version {MODEL_VERSION}.")
-    else:
-        print(
-            f"Model '{MODEL_NAME}' version {MODEL_VERSION} already exists "
-            f"(internal version={target_version.version})."
-        )
 
     reg_run_id = getattr(target_version, "run_id", None)
-    if reg_run_id and reg_run_id != run_id:
+    if created_new and reg_run_id and reg_run_id != run_id:
         for key, value in metrics.items():
             client.log_metric(reg_run_id, key, value)
         client.log_artifacts(reg_run_id, str(model_dir), artifact_path="model")
