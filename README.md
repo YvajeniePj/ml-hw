@@ -1,6 +1,10 @@
 # ML Course Project: Wine Quality
 
+[![GitLab Pipeline Status](https://gitlab.com/monytor.system/ml-hw/badges/main/pipeline.svg)](https://gitlab.com/monytor.system/ml-hw/-/pipelines/latest)
+
 Репозиторий содержит ML-проект по исследованию и прогнозированию качества вина на основе его физико-химических свойств. Проект развивается в рамках сквозного курса (ДЗ 1–6).
+
+- **Последний успешный GitLab CI/CD pipeline:** [GitLab Pipelines](https://gitlab.com/monytor.system/ml-hw/-/pipelines)
 
 ## Описание датасета и лицензия
 
@@ -16,10 +20,11 @@
 ml-hw/
 ├── .dvc/                     # Конфигурация DVC и remote (без секретов)
 ├── .gitignore                # Игнорируемые файлы (данные, артефакты, кэш, .pdf)
+├── .gitlab-ci.yml            # GitLab CI/CD pipeline (lint, test, smoke-train)
 ├── .pre-commit-config.yaml   # Настройки pre-commit хуков (Ruff, YAML, whitespace)
-├── dvc.yaml                  # DVC-пайплайн (этапы get_data и prepare)
+├── dvc.yaml                  # DVC-пайплайн (этапы get_data, prepare, train, evaluate)
 ├── dvc.lock                  # Зафиксированные хэши версий данных
-├── params.yaml               # Параметры загрузки и подготовки данных
+├── params.yaml               # Параметры загрузки, подготовки и обучения
 ├── pyproject.toml            # Описание проекта, зависимости и конфиг Ruff
 ├── uv.lock                   # Точно зафиксированные версии зависимостей
 ├── README.md                 # Документация и инструкция по запуску
@@ -33,13 +38,16 @@ ml-hw/
 │   ├── hw-2.md               # Отчет по выполнению ДЗ 2
 │   ├── hw-3.md               # Отчет по выполнению ДЗ 3
 │   ├── hw-4.md               # Отчет по выполнению ДЗ 4
+│   ├── hw-5.md               # Отчет по выполнению ДЗ 5
 │   └── screenshots/          # Скриншоты работы с инструментами
+├── tests/                    # Автотесты данных и обучения (pytest)
 └── src/
     ├── __init__.py
     ├── evaluate.py           # Скрипт оценки модели и сохранения метрик
     ├── experiments.py        # Скрипт запуска и трекинга экспериментов в MLflow
     ├── get_data.py           # Скрипт загрузки и валидации датасета
     ├── prepare.py            # Скрипт очистки, обогащения и разбиения данных
+    ├── smoke_train.py        # Скрипт smoke-обучения для CI и GitLab Model Registry
     └── train.py              # Скрипт обучения модели по параметрам params.yaml
 ```
 
@@ -144,3 +152,23 @@ uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
 ```
 
 После запуска откройте `http://127.0.0.1:5000` в браузере и выберите эксперимент `wine-quality-experiments`. Результаты и выводы описаны в [reports/hw-3.md](reports/hw-3.md).
+
+### 7. Автотесты и GitLab CI/CD
+
+Запуск локальных автотестов (`pytest`) и smoke-обучения (используются те же команды, что и в `.gitlab-ci.yml`):
+
+```bash
+# Проверка линтера и форматирования (job: lint)
+uv run ruff check .
+uv run ruff format --check .
+
+# Запуск автотестов данных и обучения (job: test)
+uv run pytest -v
+
+# Smoke-обучение и логирование в MLflow / Model Registry (job: smoke-train)
+uv run python -m src.get_data
+uv run python -m src.prepare
+uv run python -m src.smoke_train
+```
+
+В GitLab CI/CD (`Settings → CI/CD → Variables`) должны быть настроены переменные `MLFLOW_TRACKING_URI` и `MLFLOW_TRACKING_TOKEN` (секреты не хранятся в репозитории). Подробнее о результатах CI, GitLab Model experiments и Model registry версии `0.1.0` см. в [reports/hw-5.md](reports/hw-5.md).

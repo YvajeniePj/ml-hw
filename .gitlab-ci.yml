@@ -1,0 +1,45 @@
+stages:
+  - lint
+  - test
+  - train
+
+variables:
+  UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
+
+cache:
+  key:
+    files:
+      - uv.lock
+  paths:
+    - .uv-cache
+
+default:
+  image: ghcr.io/astral-sh/uv:0.13.9-python3.11-bookworm-slim
+  before_script:
+    - uv sync --locked --all-extras
+
+lint:
+  stage: lint
+  script:
+    - uv run ruff check .
+    - uv run ruff format --check .
+
+test:
+  stage: test
+  needs:
+    - lint
+  script:
+    - uv run pytest -v
+
+smoke-train:
+  stage: train
+  needs:
+    - test
+  script:
+    - uv run python -m src.get_data
+    - uv run python -m src.prepare
+    - uv run python -m src.smoke_train
+  artifacts:
+    paths:
+      - artifacts/metrics.json
+    expire_in: 30 days
