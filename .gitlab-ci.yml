@@ -2,6 +2,7 @@ stages:
   - lint
   - test
   - train
+  - deploy
 
 variables:
   UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
@@ -45,3 +46,22 @@ smoke-train:
     paths:
       - artifacts/metrics.json
     expire_in: 30 days
+
+pages:
+  stage: deploy
+  needs:
+    - smoke-train
+  image: debian:bookworm-slim
+  cache: {}
+  before_script: []
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
+    - curl -fsSL -o /tmp/quarto.deb https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.deb
+    - dpkg -i /tmp/quarto.deb
+    - quarto render docs
+    - mv docs/_site public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

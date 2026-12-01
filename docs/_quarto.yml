@@ -1,0 +1,27 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Wine Quality ML"
+  navbar:
+    left:
+      - href: index.qmd
+        text: "Задача и данные"
+      - href: setup.qmd
+        text: "Установка и запуск"
+      - href: results.qmd
+        text: "Результаты экспериментов"
+    right:
+      - icon: github
+        href: https://github.com/YvajeniePj/ml-hw
+        aria-label: GitHub
+      - icon: gitlab
+        href: https://gitlab.com/monytor.system/ml-hw
+        aria-label: GitLab
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-copy: true

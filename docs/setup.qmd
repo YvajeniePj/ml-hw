@@ -1,0 +1,90 @@
+---
+title: "Установка и запуск проекта"
+---
+
+Инструкция позволяет развернуть проект с нуля, загрузить данные, проверить качество кода и получить обученную модель без ручных правок.
+
+## 1. Системные требования
+
+- **Python** `>= 3.11`
+- **uv** (`>= 0.13`) — менеджер зависимостей и виртуальных окружений
+- **Git**
+- **Quarto** (для локальной сборки сайта документации)
+
+---
+
+## 2. Клонирование и установка окружения
+
+```bash
+git clone https://gitlab.com/monytor.system/ml-hw.git
+cd ml-hw
+
+# Установка зависимостей строго из uv.lock
+uv sync --locked --all-extras
+```
+
+---
+
+## 3. Проверка качества кода и автотесты
+
+```bash
+# Линтер и проверка форматирования (Ruff)
+uv run ruff check .
+uv run ruff format --check .
+
+# Автотесты данных и обучения (pytest)
+uv run pytest -v
+```
+
+---
+
+## 4. Запуск полного ML-пайплайна (DVC)
+
+Пайплайн описан в `dvc.yaml` и объединяет этапы `get_data` → `prepare` → `train` → `evaluate` с параметрами из `params.yaml`:
+
+```bash
+# Воспроизвести весь пайплайн с нуля (скачать данные, подготовить выборки, обучить и оценить модель)
+uv run dvc repro
+
+# Посмотреть граф пайплайна и итоговые метрики
+uv run dvc dag
+uv run dvc metrics show
+```
+
+После выполнения создаются артефакты:
+
+- `data/raw/` — загруженные исходные CSV-файлы из UCI Repository;
+- `data/prepared/` — очищенные выборки `train.csv`, `test.csv`, `dataset.csv`;
+- `artifacts/model.pkl` — обученная модель `RandomForestRegressor`;
+- `artifacts/metrics.json` — метрики качества на тестовой выборке.
+
+### Альтернативный запуск этапов напрямую
+
+```bash
+uv run python -m src.get_data
+uv run python -m src.prepare
+uv run python -m src.train
+uv run python -m src.evaluate
+```
+
+---
+
+## 5. Запуск серии экспериментов в MLflow
+
+```bash
+# Обучение baseline (Ridge) и двух моделей сравнения с логированием в MLflow
+uv run python -m src.experiments
+
+# Открыть локальный MLflow UI
+uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
+```
+
+---
+
+## 6. Сборка документации (Quarto)
+
+```bash
+quarto render docs
+```
+
+Готовый статический сайт сохраняется в каталог `docs/_site/`. Подробнее о полученных метриках см. на странице [Результаты экспериментов](results.qmd).

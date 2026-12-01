@@ -39,7 +39,9 @@ ml-hw/
 │   ├── hw-3.md               # Отчет по выполнению ДЗ 3
 │   ├── hw-4.md               # Отчет по выполнению ДЗ 4
 │   ├── hw-5.md               # Отчет по выполнению ДЗ 5
+│   ├── hw-6.md               # Отчет по выполнению ДЗ 6
 │   └── screenshots/          # Скриншоты работы с инструментами
+├── docs/                     # Документация проекта на Quarto (index, setup, results)
 ├── tests/                    # Автотесты данных и обучения (pytest)
 └── src/
     ├── __init__.py
@@ -172,3 +174,19 @@ uv run python -m src.smoke_train
 ```
 
 В GitLab CI/CD (`Settings → CI/CD → Variables`) должны быть настроены переменные `MLFLOW_TRACKING_URI` и `MLFLOW_TRACKING_TOKEN` (секреты не хранятся в репозитории). Подробнее о результатах CI, GitLab Model experiments и Model registry версии `0.1.0` см. в [reports/hw-5.md](reports/hw-5.md).
+
+### 8. Документация проекта (Quarto)
+
+Сайт с описанием задачи, инструкцией установки и результатами экспериментов собран с помощью Quarto в каталоге `docs/` (подробнее в [reports/hw-6.md](reports/hw-6.md)):
+
+```bash
+# Сборка статического сайта одной командой
+quarto render docs
+
+# Локальный предпросмотр в браузере
+quarto preview docs
+```
+
+- **Сайт документации (GitLab Pages):** [https://monytor.system.gitlab.io/ml-hw/](https://monytor.system.gitlab.io/ml-hw/)
+
+![Главная страница сайта документации Quarto](reports/screenshots/hw6_02_site_home.png)

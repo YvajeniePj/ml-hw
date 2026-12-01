@@ -37,3 +37,7 @@ mlruns/
 mlartifacts/
 mlflow.db
 mlflow.db-*
+
+# Quarto build output
+docs/_site/
+docs/.quarto/
