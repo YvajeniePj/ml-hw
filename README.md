@@ -4,7 +4,7 @@
 
 Репозиторий содержит ML-проект по исследованию и прогнозированию качества вина на основе его физико-химических свойств. Проект развивается в рамках сквозного курса (ДЗ 1–6).
 
-- **Последний успешный GitLab CI/CD pipeline:** [GitLab Pipeline #3140408778](https://gitlab.com/monytor.system/ml-hw/-/pipelines/3140408778) ([все пайплайны](https://gitlab.com/monytor.system/ml-hw/-/pipelines))
+- **Последний успешный GitLab CI/CD pipeline:** [GitLab Pipeline #3140484235](https://gitlab.com/monytor.system/ml-hw/-/pipelines/3140484235) ([все пайплайны](https://gitlab.com/monytor.system/ml-hw/-/pipelines))
 
 ## Описание датасета и лицензия
 
@@ -187,6 +187,6 @@ quarto render docs
 quarto preview docs
 ```
 
-- **Сайт документации (GitLab Pages):** [https://monytor.system.gitlab.io/ml-hw/](https://monytor.system.gitlab.io/ml-hw/)
+- **Сайт документации (GitLab Pages):** [https://ml-hw-c077b8.gitlab.io/](https://ml-hw-c077b8.gitlab.io/)
 
 ![Главная страница сайта документации Quarto](reports/screenshots/hw6_02_site_home.png)

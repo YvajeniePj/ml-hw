@@ -4,6 +4,9 @@
 
 В рамках домашнего задания с помощью **Quarto** собран статический сайт документации проекта в каталоге `docs/` и настроен автоматический деплой на GitLab Pages.
 
+- **Опубликованный сайт (GitLab Pages):** [https://ml-hw-c077b8.gitlab.io/](https://ml-hw-c077b8.gitlab.io/)
+- **Pipeline сборки и деплоя (`lint` → `test` → `smoke-train` → `pages`):** [Pipeline #3140484235](https://gitlab.com/monytor.system/ml-hw/-/pipelines/3140484235)
+
 ---
 
 ## 2. Структура сайта в `docs/`
