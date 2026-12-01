@@ -4,7 +4,7 @@
 
 Репозиторий содержит ML-проект по исследованию и прогнозированию качества вина на основе его физико-химических свойств. Проект развивается в рамках сквозного курса (ДЗ 1–6).
 
-- **Последний успешный GitLab CI/CD pipeline:** [GitLab Pipelines](https://gitlab.com/monytor.system/ml-hw/-/pipelines)
+- **Последний успешный GitLab CI/CD pipeline:** [GitLab Pipeline #3140408778](https://gitlab.com/monytor.system/ml-hw/-/pipelines/3140408778) ([все пайплайны](https://gitlab.com/monytor.system/ml-hw/-/pipelines))
 
 ## Описание датасета и лицензия
 

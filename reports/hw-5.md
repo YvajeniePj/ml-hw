@@ -5,7 +5,15 @@
 В рамках домашнего задания настроен **GitLab CI/CD** (`.gitlab-ci.yml`) для автоматической проверки качества кода, запуска автотестов и короткого обучения (`smoke-train`) на датасете Wine Quality с логированием результатов в **GitLab Model experiments** и регистрацией модели версии **`0.1.0`** в **GitLab Model registry**.
 
 - **Репозиторий GitLab:** `https://gitlab.com/monytor.system/ml-hw`
-- **Пайплайны GitLab CI:** [https://gitlab.com/monytor.system/ml-hw/-/pipelines](https://gitlab.com/monytor.system/ml-hw/-/pipelines)
+- **Успешный pipeline:** [Pipeline #3140408778](https://gitlab.com/monytor.system/ml-hw/-/pipelines/3140408778) (`lint` → `test` → `smoke-train`, duration `2m 43s`)
+- **Job `smoke-train`:** [Job #18549322170](https://gitlab.com/monytor.system/ml-hw/-/jobs/18549322170)
+- **Model Registry (`wine-quality-rf` v`0.1.0`):** [Version 0.1.0](https://gitlab.com/monytor.system/ml-hw/-/ml/models/3009251/versions/3027991)
+
+### Метрики `smoke-train`
+- `MSE`: `0.4644`
+- `RMSE`: `0.6815`
+- `MAE`: `0.529`
+- `R²`: `0.4005`
 
 ---
 
