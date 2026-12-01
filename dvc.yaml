@@ -19,3 +19,27 @@ stages:
       - prepare.drop_duplicates
     outs:
       - data/prepared
+
+  train:
+    cmd: uv run python -m src.train
+    deps:
+      - data/prepared
+      - src/train.py
+    params:
+      - train.n_estimators
+      - train.max_depth
+      - train.min_samples_leaf
+      - train.max_features
+      - train.random_state
+    outs:
+      - artifacts/model.pkl
+
+  evaluate:
+    cmd: uv run python -m src.evaluate
+    deps:
+      - artifacts/model.pkl
+      - data/prepared
+      - src/evaluate.py
+    metrics:
+      - artifacts/metrics.json:
+          cache: false

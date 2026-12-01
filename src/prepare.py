@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -12,7 +13,7 @@ from sklearn.model_selection import train_test_split
 
 
 def load_prepare_params(params_path: Path = Path("params.yaml")) -> dict:
-    """Load prepare parameters from params.yaml."""
+    """Load and validate prepare parameters from params.yaml."""
     defaults = {
         "test_size": 0.2,
         "random_state": 42,
@@ -23,8 +24,13 @@ def load_prepare_params(params_path: Path = Path("params.yaml")) -> dict:
     with open(params_path, encoding="utf-8") as f:
         params = yaml.safe_load(f) or {}
     prep = params.get("prepare", {})
+    test_size = float(prep.get("test_size", defaults["test_size"]))
+    if not 0.0 < test_size < 1.0:
+        raise ValueError(
+            f"Invalid prepare.test_size={test_size}: must be strictly between 0 and 1."
+        )
     return {
-        "test_size": float(prep.get("test_size", defaults["test_size"])),
+        "test_size": test_size,
         "random_state": int(prep.get("random_state", defaults["random_state"])),
         "drop_duplicates": bool(
             prep.get("drop_duplicates", defaults["drop_duplicates"])
@@ -56,6 +62,8 @@ def load_raw_datasets(raw_dir: Path) -> pd.DataFrame:
         print(f"Loaded white wine dataset: {len(white_df)} rows")
 
     combined = pd.concat(frames, ignore_index=True)
+    if combined.empty:
+        raise ValueError("Combined raw dataset is empty.")
     return combined
 
 
@@ -80,6 +88,9 @@ def prepare_data(
         df = df.drop_duplicates().reset_index(drop=True)
         duplicates_removed = before_dedup - len(df)
         print(f"Removed {duplicates_removed} duplicate rows (remaining: {len(df)})")
+
+    if "quality" not in df.columns:
+        raise ValueError("Target column 'quality' is missing after preprocessing.")
 
     stratify_col = df["quality"] if df["quality"].value_counts().min() >= 2 else None
     train_df, test_df = train_test_split(
@@ -136,14 +147,18 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    params = load_prepare_params()
-    prepare_data(
-        raw_dir=args.raw_dir,
-        output_dir=args.output_dir,
-        test_size=params["test_size"],
-        random_state=params["random_state"],
-        drop_duplicates=params["drop_duplicates"],
-    )
+    try:
+        params = load_prepare_params()
+        prepare_data(
+            raw_dir=args.raw_dir,
+            output_dir=args.output_dir,
+            test_size=params["test_size"],
+            random_state=params["random_state"],
+            drop_duplicates=params["drop_duplicates"],
+        )
+    except (FileNotFoundError, ValueError, KeyError, OSError) as exc:
+        print(f"[ERROR] Stage 'prepare' failed: {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

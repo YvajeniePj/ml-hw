@@ -1,157 +1,162 @@
-"""Train ML model on Wine Quality dataset and save artifacts."""
+"""Train RandomForestRegressor on prepared dataset using YAML parameters."""
 
 from __future__ import annotations
 
 import argparse
-import json
+import sys
 from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
+import yaml
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
 
 
-def load_data(data_path: Path) -> tuple[pd.DataFrame, pd.Series]:
-    """Load raw dataset and split into features and target."""
-    if not data_path.exists():
-        raise FileNotFoundError(
-            f"Dataset not found at {data_path}. "
-            f"Please run 'uv run python -m src.get_data' first."
+def load_train_params(params_path: Path = Path("params.yaml")) -> dict:
+    """Load and validate training hyperparameters from params.yaml."""
+    defaults = {
+        "n_estimators": 200,
+        "max_depth": 16,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "random_state": 42,
+    }
+    if not params_path.exists():
+        return defaults
+
+    with open(params_path, encoding="utf-8") as f:
+        params = yaml.safe_load(f) or {}
+
+    train_cfg = params.get("train", {})
+    n_estimators = int(train_cfg.get("n_estimators", defaults["n_estimators"]))
+    raw_max_depth = train_cfg.get("max_depth", defaults["max_depth"])
+    max_depth = int(raw_max_depth) if raw_max_depth is not None else None
+    min_samples_leaf = int(
+        train_cfg.get("min_samples_leaf", defaults["min_samples_leaf"])
+    )
+    max_features = train_cfg.get("max_features", defaults["max_features"])
+    random_state = int(train_cfg.get("random_state", defaults["random_state"]))
+
+    if n_estimators < 1:
+        raise ValueError(f"Invalid train.n_estimators={n_estimators}: must be >= 1.")
+    if max_depth is not None and max_depth < 1:
+        raise ValueError(f"Invalid train.max_depth={max_depth}: must be >= 1 or null.")
+    if min_samples_leaf < 1:
+        raise ValueError(
+            f"Invalid train.min_samples_leaf={min_samples_leaf}: must be >= 1."
         )
 
-    df = pd.read_csv(data_path, sep=";")
+    return {
+        "n_estimators": n_estimators,
+        "max_depth": max_depth,
+        "min_samples_leaf": min_samples_leaf,
+        "max_features": max_features,
+        "random_state": random_state,
+    }
+
+
+def load_train_data(train_path: Path) -> tuple[pd.DataFrame, pd.Series]:
+    """Load prepared training dataset and validate schema."""
+    if not train_path.exists():
+        raise FileNotFoundError(
+            f"Prepared training data not found at {train_path}. "
+            "Run 'uv run dvc repro prepare' first."
+        )
+
+    df = pd.read_csv(train_path)
+    if df.empty or len(df) < 10:
+        raise ValueError(
+            f"Training dataset at {train_path} has too few rows ({len(df)})."
+        )
+
     target_col = "quality"
-
     if target_col not in df.columns:
-        raise ValueError(f"Target column '{target_col}' not found in dataset!")
+        raise ValueError(f"Target column '{target_col}' not found in {train_path}.")
 
-    x = df.drop(columns=[target_col])
-    y = df[target_col]
-    return x, y
+    x_train = df.drop(columns=[target_col])
+    y_train = df[target_col]
+    return x_train, y_train
 
 
-def train_and_evaluate(
+def train_model(
     x_train: pd.DataFrame,
-    x_test: pd.DataFrame,
     y_train: pd.Series,
-    y_test: pd.Series,
-    n_estimators: int = 100,
-    random_state: int = 42,
-) -> tuple[RandomForestRegressor, dict[str, float]]:
-    """Train Random Forest regressor and calculate regression metrics."""
+    n_estimators: int,
+    max_depth: int | None,
+    min_samples_leaf: int,
+    max_features: str | float | int,
+    random_state: int,
+) -> RandomForestRegressor:
+    """Fit RandomForestRegressor with the specified hyperparameters."""
     print(
-        f"Training RandomForestRegressor(n_estimators={n_estimators}, "
+        "Training RandomForestRegressor("
+        f"n_estimators={n_estimators}, max_depth={max_depth}, "
+        f"min_samples_leaf={min_samples_leaf}, max_features={max_features}, "
         f"random_state={random_state})..."
     )
     model = RandomForestRegressor(
         n_estimators=n_estimators,
+        max_depth=max_depth,
+        min_samples_leaf=min_samples_leaf,
+        max_features=max_features,
         random_state=random_state,
         n_jobs=-1,
     )
     model.fit(x_train, y_train)
-
-    y_pred = model.predict(x_test)
-
-    mse = mean_squared_error(y_test, y_pred)
-    rmse = np.sqrt(mse)
-    mae = mean_absolute_error(y_test, y_pred)
-    r2 = r2_score(y_test, y_pred)
-
-    metrics = {
-        "mse": round(float(mse), 4),
-        "rmse": round(float(rmse), 4),
-        "mae": round(float(mae), 4),
-        "r2": round(float(r2), 4),
-    }
-
-    return model, metrics
+    return model
 
 
-def save_artifacts(
-    model: RandomForestRegressor,
-    metrics: dict[str, float],
-    artifacts_dir: Path,
-) -> None:
-    """Save trained model and metrics to the specified artifacts directory."""
-    artifacts_dir.mkdir(parents=True, exist_ok=True)
-
-    model_path = artifacts_dir / "model.pkl"
-    metrics_path = artifacts_dir / "metrics.json"
-
+def save_model(model: RandomForestRegressor, model_path: Path) -> None:
+    """Persist trained model artifact."""
+    model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, model_path)
     print(f"Model saved to {model_path} ({model_path.stat().st_size} bytes)")
 
-    with open(metrics_path, "w", encoding="utf-8") as f:
-        json.dump(metrics, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-    print(f"Metrics saved to {metrics_path}")
-
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train model on Wine Quality dataset.")
+    parser = argparse.ArgumentParser(
+        description="Train RandomForestRegressor on prepared Wine Quality dataset."
+    )
     parser.add_argument(
-        "--data-path",
+        "--train-path",
         type=Path,
-        default=Path("data/raw/winequality-red.csv"),
-        help="Path to raw dataset",
+        default=Path("data/prepared/train.csv"),
+        help="Path to prepared training CSV",
     )
     parser.add_argument(
-        "--artifacts-dir",
+        "--model-path",
         type=Path,
-        default=Path("artifacts"),
-        help="Directory to save model and metrics",
+        default=Path("artifacts/model.pkl"),
+        help="Output path for trained model",
     )
     parser.add_argument(
-        "--test-size",
-        type=float,
-        default=0.2,
-        help="Test set fraction",
-    )
-    parser.add_argument(
-        "--n-estimators",
-        type=int,
-        default=100,
-        help="Number of trees in Random Forest",
-    )
-    parser.add_argument(
-        "--random-state",
-        type=int,
-        default=42,
-        help="Random seed for reproducibility",
+        "--params-path",
+        type=Path,
+        default=Path("params.yaml"),
+        help="Path to YAML configuration",
     )
     args = parser.parse_args()
 
-    print("=== Step 1: Loading dataset ===")
-    x, y = load_data(args.data_path)
-    print(f"Loaded {len(x)} samples with {x.shape[1]} features.")
-
-    print("\n=== Step 2: Splitting dataset ===")
-    x_train, x_test, y_train, y_test = train_test_split(
-        x, y, test_size=args.test_size, random_state=args.random_state
-    )
-    print(f"Train samples: {len(x_train)}, Test samples: {len(x_test)}")
-
-    print("\n=== Step 3: Model Training and Evaluation ===")
-    model, metrics = train_and_evaluate(
-        x_train,
-        x_test,
-        y_train,
-        y_test,
-        n_estimators=args.n_estimators,
-        random_state=args.random_state,
-    )
-
-    print("\nEvaluation Results on Test Set:")
-    for metric_name, value in metrics.items():
-        print(f"  {metric_name.upper()}: {value}")
-
-    print("\n=== Step 4: Saving Artifacts ===")
-    save_artifacts(model, metrics, args.artifacts_dir)
-
-    print("\nTraining workflow completed successfully!")
+    try:
+        params = load_train_params(args.params_path)
+        x_train, y_train = load_train_data(args.train_path)
+        print(
+            f"Loaded {len(x_train)} training samples with {x_train.shape[1]} features."
+        )
+        model = train_model(
+            x_train=x_train,
+            y_train=y_train,
+            n_estimators=params["n_estimators"],
+            max_depth=params["max_depth"],
+            min_samples_leaf=params["min_samples_leaf"],
+            max_features=params["max_features"],
+            random_state=params["random_state"],
+        )
+        save_model(model, args.model_path)
+        print("Training stage completed successfully!")
+    except (FileNotFoundError, ValueError, KeyError, OSError) as exc:
+        print(f"[ERROR] Stage 'train' failed: {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

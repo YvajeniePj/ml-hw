@@ -5,3 +5,10 @@ prepare:
   test_size: 0.2
   random_state: 42
   drop_duplicates: true
+
+train:
+  n_estimators: 200
+  max_depth: 16
+  min_samples_leaf: 2
+  max_features: sqrt
+  random_state: 42
