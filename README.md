@@ -31,9 +31,11 @@ ml-hw/
 ├── reports/
 │   ├── hw-1.md               # Отчет по выполнению ДЗ 1
 │   ├── hw-2.md               # Отчет по выполнению ДЗ 2
+│   ├── hw-3.md               # Отчет по выполнению ДЗ 3
 │   └── screenshots/          # Скриншоты работы с инструментами
 └── src/
     ├── __init__.py
+    ├── experiments.py        # Скрипт запуска и трекинга экспериментов в MLflow
     ├── get_data.py           # Скрипт загрузки и валидации датасета
     ├── prepare.py            # Скрипт очистки, обогащения и разбиения данных
     └── train.py              # Скрипт обучения модели и расчета метрик
@@ -129,3 +131,17 @@ uv run python -m src.train
 После выполнения команды формируются артефакты:
 - `artifacts/model.pkl` — обученная модель
 - `artifacts/metrics.json` — сохраненные метрики в формате JSON
+
+### 6. Трекинг экспериментов (MLflow)
+
+Скрипт запускает baseline (`Ridge`) и два изменения модели (`RandomForestRegressor`, `HistGradientBoostingRegressor`) на подготовленном датасете `data/prepared/` и логирует параметры, метрики, теги (`data_version`, `git_commit`) и модели в локальный MLflow (`sqlite:///mlflow.db`):
+
+```bash
+# Запуск всех экспериментов одним скриптом
+uv run python -m src.experiments
+
+# Запуск локального веб-интерфейса MLflow UI
+uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
+```
+
+После запуска откройте `http://127.0.0.1:5000` в браузере и выберите эксперимент `wine-quality-experiments`. Результаты и выводы описаны в [reports/hw-3.md](reports/hw-3.md).

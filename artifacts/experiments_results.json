@@ -1,0 +1,44 @@
+[
+  {
+    "run_id": "604e0667aae74035af08930f2547fac7",
+    "run_name": "baseline_ridge",
+    "role": "baseline",
+    "model_family": "Ridge",
+    "data_version": "data-v2",
+    "git_commit": "f74635e",
+    "rmse": 0.7293,
+    "mae": 0.566,
+    "r2": 0.3134,
+    "mse": 0.5318,
+    "train_rmse": 0.7307,
+    "train_r2": 0.31
+  },
+  {
+    "run_id": "aacec0db7e204c4392e079d3a116f9de",
+    "run_name": "exp1_random_forest",
+    "role": "change_1_ensemble_trees",
+    "model_family": "RandomForestRegressor",
+    "data_version": "data-v2",
+    "git_commit": "f74635e",
+    "rmse": 0.6815,
+    "mae": 0.529,
+    "r2": 0.4005,
+    "mse": 0.4644,
+    "train_rmse": 0.384,
+    "train_r2": 0.8094
+  },
+  {
+    "run_id": "f8a4a1b33a7a4d90a140e2b76797e4b0",
+    "run_name": "exp2_hist_gradient_boosting",
+    "role": "change_2_gradient_boosting",
+    "model_family": "HistGradientBoostingRegressor",
+    "data_version": "data-v2",
+    "git_commit": "f74635e",
+    "rmse": 0.6972,
+    "mae": 0.533,
+    "r2": 0.3725,
+    "mse": 0.486,
+    "train_rmse": 0.4551,
+    "train_r2": 0.7323
+  }
+]

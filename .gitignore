@@ -31,3 +31,9 @@ artifacts/*.pkl
 .env
 .env.*
 !.env.example
+
+# Local MLflow tracking store
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
